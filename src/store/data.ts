@@ -22,6 +22,8 @@ interface Actions {
   addDebt(d: NewDebt): void;
   updateDebt(id: string, patch: Partial<NewDebt>): void;
   deleteDebt(id: string, removeLinkedTx: boolean): void;
+  /** Replaces a plan's instalment amounts; the debt amount becomes their sum. */
+  setInstalments(debtId: string, amounts: number[]): void;
   /** Records a payment; when walletId is given, also creates the matching income/expense. */
   addPayment(debtId: string, amount: number, date: string, walletId: string | null): void;
   deletePayment(debtId: string, paymentId: string): void;
@@ -85,6 +87,14 @@ export const useData = create<Store>()(
       addDebt: (d) => set((s) => ({ debts: [...s.debts, { ...d, id: uid(), payments: [], createdAt: now() }] })),
 
       updateDebt: (id, patch) => set((s) => ({ debts: s.debts.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
+
+      setInstalments: (debtId, amounts) => set((s) => ({
+        debts: s.debts.map((d) => (d.id !== debtId || !d.plan ? d : {
+          ...d,
+          amount: Math.round(amounts.reduce((a, x) => a + x, 0) * 100) / 100,
+          plan: { ...d.plan, amounts },
+        })),
+      })),
 
       deleteDebt: (id, removeLinkedTx) => set((s) => ({
         debts: s.debts.filter((d) => d.id !== id),

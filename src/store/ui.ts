@@ -10,6 +10,7 @@ export type Sheet =
   | { kind: 'walletDetail'; walletId: string }
   | { kind: 'debtForm'; debtId?: string; direction?: DebtDirection }
   | { kind: 'debtDetail'; debtId: string }
+  | { kind: 'instalment'; debtId: string; index: number }
   | { kind: 'category'; type: CatType };
 
 interface UIState {

@@ -333,3 +333,7 @@ details.more summary::-webkit-details-marker { display: none; }
 details.more summary h2 { font-size: 18px; }
 .fig-text { display: block; margin-top: 4px; font-size: 16px; font-weight: 500; white-space: nowrap; }
 .fig-text .num { font-size: 22px; font-weight: 700; }
+/* iOS draws date/month inputs wider than their box unless appearance is reset */
+input[type='date'].input, input[type='month'].input { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; text-align: left; }
+input[type='date'].input::-webkit-date-and-time-value, input[type='month'].input::-webkit-date-and-time-value { text-align: left; }
+.sheet { max-height: calc(100dvh - var(--safe-top) - 12px); }

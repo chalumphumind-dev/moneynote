@@ -50,6 +50,8 @@ export interface DebtPlan {
   perMonth: number;
   firstMonth: string;
   day: number;
+  /** Set when instalments were edited one by one; the debt amount is then their sum. */
+  amounts?: number[];
 }
 
 export interface Debt {

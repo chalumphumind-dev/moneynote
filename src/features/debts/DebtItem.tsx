@@ -2,7 +2,7 @@ import { CreditCard, Handshake } from 'lucide-react';
 import { Amount, ThinBar } from '../../components/common';
 import { debtPaid, debtRemaining } from '../../lib/calc';
 import { dateLong, daysBetween, todayISO } from '../../lib/date';
-import { instalmentCount, nextDueDate } from '../../lib/debtPlan';
+import { debtSchedule, nextDueDate, paidInstalments } from '../../lib/debtPlan';
 import { money } from '../../lib/format';
 import { useUI } from '../../store/ui';
 import type { Debt } from '../../types';
@@ -31,7 +31,7 @@ export function DebtItem({ debt }: { debt: Debt }) {
   const pct = debt.amount > 0 ? (paid / debt.amount) * 100 : 0;
   const s = dueStatus(debt);
   const plan = debt.plan
-    ? `ผ่อน ${money(debt.plan.perMonth)}/เดือน`
+    ? debt.plan.amounts ? 'ผ่อนรายเดือน' : `ผ่อน ${money(debt.plan.perMonth)}/เดือน`
     : debt.title;
   return (
     <button className="row" onClick={() => open({ kind: 'debtDetail', debtId: debt.id })}>
@@ -48,7 +48,7 @@ export function DebtItem({ debt }: { debt: Debt }) {
       <div className="end">
         <Amount value={debtRemaining(debt)} />
         <span className="small muted">
-          {debt.plan ? `${Math.min(instalmentCount(debt.amount, debt.plan.perMonth), Math.floor(paid / debt.plan.perMonth + 1e-6))}/${instalmentCount(debt.amount, debt.plan.perMonth)} งวด` : `จาก ${money(debt.amount)}`}
+          {debt.plan ? `${paidInstalments(debt)}/${debtSchedule(debt).length} งวด` : `จาก ${money(debt.amount)}`}
         </span>
       </div>
     </button>

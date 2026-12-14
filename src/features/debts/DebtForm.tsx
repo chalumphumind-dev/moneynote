@@ -26,7 +26,9 @@ export function DebtForm({ debtId, direction }: { debtId?: string; direction?: D
   const [mode, setMode] = useState<Mode>(existing?.plan ? 'plan' : 'once');
   const plan = existing?.plan;
   const [perMonth, setPerMonth] = useState(plan ? String(plan.perMonth) : '');
-  const [months, setMonths] = useState(plan && existing ? String(instalmentCount(existing.amount, plan.perMonth)) : '');
+  const [months, setMonths] = useState(plan && existing ? String(plan.amounts?.length ?? instalmentCount(existing.amount, plan.perMonth)) : '');
+  // Instalments edited one by one survive until the total, count or per-month amount is changed here.
+  const [customAmounts, setCustomAmounts] = useState(plan?.amounts);
   const [firstMonth, setFirstMonth] = useState(plan?.firstMonth ?? currentMonthKey());
   const [day, setDay] = useState(plan ? String(plan.day) : String(new Date().getDate()));
 
@@ -34,17 +36,17 @@ export function DebtForm({ debtId, direction }: { debtId?: string; direction?: D
 
   // The two plan fields drive each other: months → per month, per month → months.
   function onMonths(v: string) {
-    setMonths(v);
+    setMonths(v); setCustomAmounts(undefined);
     const n = parseInt(v, 10);
     if (total > 0 && n > 0) setPerMonth(String(perMonthFor(total, n)));
   }
   function onPerMonth(v: string) {
-    setPerMonth(v);
+    setPerMonth(v); setCustomAmounts(undefined);
     const p = parseAmount(v);
     if (total > 0 && p > 0) setMonths(String(instalmentCount(total, p)));
   }
   function onAmount(v: string) {
-    setAmount(v);
+    setAmount(v); setCustomAmounts(undefined);
     const t = parseAmount(v), n = parseInt(months, 10);
     if (mode === 'plan' && t > 0 && n > 0) setPerMonth(String(perMonthFor(t, n)));
   }
@@ -52,7 +54,8 @@ export function DebtForm({ debtId, direction }: { debtId?: string; direction?: D
   const per = parseAmount(perMonth);
   const dayNum = parseInt(day, 10);
   const planValid = total > 0 && per > 0 && dayNum >= 1 && dayNum <= 31 && /^\d{4}-\d{2}$/.test(firstMonth);
-  const preview = mode === 'plan' && planValid ? schedule(total, { perMonth: per, firstMonth, day: dayNum }) : [];
+  const planObj = { perMonth: per, firstMonth, day: dayNum, ...(customAmounts ? { amounts: customAmounts } : {}) };
+  const preview = mode === 'plan' && planValid ? schedule(total, planObj) : [];
 
   function save() {
     if (!person.trim()) { toast('ใส่ชื่อก่อน'); return; }
@@ -62,7 +65,7 @@ export function DebtForm({ debtId, direction }: { debtId?: string; direction?: D
 
     const rec = {
       direction: dir, person: person.trim(), title: title.trim(), amount: total, startDate, note: note.trim(),
-      plan: mode === 'plan' ? { perMonth: per, firstMonth, day: dayNum } : undefined,
+      plan: mode === 'plan' ? planObj : undefined,
       dueDate: mode === 'plan' ? preview[preview.length - 1].date : dueDate,
     };
     if (existing) { updateDebt(existing.id, rec); open({ kind: 'debtDetail', debtId: existing.id }); }
@@ -115,7 +118,12 @@ export function DebtForm({ debtId, direction }: { debtId?: string; direction?: D
               <input id="d-day" className="input" inputMode="numeric" placeholder="15" value={day} onChange={(e) => setDay(e.target.value)} />
             </Field>
           </div>
-          {preview.length > 0 && (
+          {customAmounts && (
+            <p className="hint" style={{ marginTop: -4 }}>
+              ยอดแต่ละงวดถูกแก้ไว้แล้ว ถ้าเปลี่ยนยอดหนี้ จำนวนงวด หรืองวดละ จะกลับเป็นงวดละเท่ากัน
+            </p>
+          )}
+          {!customAmounts && preview.length > 0 && (
             <p className="hint" style={{ marginTop: -4 }}>
               {preview.length} งวด งวดละ {money(per)}
               {preview[preview.length - 1].amount !== per && ` งวดสุดท้าย ${money(preview[preview.length - 1].amount)}`}

@@ -21,12 +21,18 @@ export const instalmentCount = (amount: number, perMonth: number) =>
 /** Rounds up to the satang so `count` instalments always cover the amount. */
 export const perMonthFor = (amount: number, count: number) => Math.ceil((amount / count) * 100 - 1e-6) / 100;
 
+/** Equal instalments of `perMonth`, the last one taking the remainder. */
+export function evenAmounts(amount: number, perMonth: number): number[] {
+  const n = instalmentCount(amount, perMonth);
+  return Array.from({ length: n }, (_, i) => (i < n - 1 ? perMonth : round2(amount - perMonth * (n - 1))));
+}
+
 export function schedule(amount: number, plan: DebtPlan): Installment[] {
-  const n = instalmentCount(amount, plan.perMonth);
+  const amounts = plan.amounts?.length ? plan.amounts : evenAmounts(amount, plan.perMonth);
   const out: Installment[] = [];
   let cum = 0;
-  for (let i = 0; i < n; i++) {
-    const amt = i < n - 1 ? plan.perMonth : round2(amount - plan.perMonth * (n - 1));
+  for (let i = 0; i < amounts.length; i++) {
+    const amt = amounts[i];
     cum = round2(cum + amt);
     const month = addMonths(plan.firstMonth, i);
     out.push({ no: i + 1, month, date: dayInMonth(month, plan.day), amount: amt, cumulative: cum });
@@ -35,6 +41,14 @@ export function schedule(amount: number, plan: DebtPlan): Installment[] {
 }
 
 export const debtSchedule = (d: Debt) => (d.plan ? schedule(d.amount, d.plan) : []);
+
+/** Instalments fully covered by what has been paid. */
+export function paidInstalments(d: Debt): number {
+  const paid = debtPaid(d);
+  return debtSchedule(d).filter((i) => i.cumulative <= paid + 0.004).length;
+}
+
+export const sumAmounts = (a: number[]) => round2(a.reduce((s, x) => s + x, 0));
 
 /** How much should have been paid by the end of `key` (YYYY-MM). */
 export function expectedThrough(d: Debt, key: string): number {
@@ -96,7 +110,7 @@ export function monthDue(d: Debt, key: string): MonthDue | null {
   const instalment = debtSchedule(d).find((i) => i.month === key);
   return {
     debt: d, scheduled, arrears, paid: paidMonth, left, instalment,
-    total: instalmentCount(d.amount, d.plan?.perMonth ?? 0),
+    total: debtSchedule(d).length,
     dueDate: instalment?.date ?? (d.dueDate?.startsWith(key) ? d.dueDate : undefined),
   };
 }

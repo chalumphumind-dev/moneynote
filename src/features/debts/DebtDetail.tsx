@@ -75,7 +75,7 @@ export function DebtDetail({ debtId }: { debtId: string }) {
 
       <dl className="facts" style={{ marginTop: 14 }}>
         {debt.title && <div><dt>เรื่อง</dt><dd>{debt.title}</dd></div>}
-        {debt.plan && <div><dt>ผ่อน</dt><dd>{money(debt.plan.perMonth)} × {sched.length} งวด ทุกวันที่ {debt.plan.day}</dd></div>}
+        {debt.plan && <div><dt>ผ่อน</dt><dd>{debt.plan.amounts ? `${sched.length} งวด` : `${money(debt.plan.perMonth)} × ${sched.length} งวด`} ทุกวันที่ {debt.plan.day}</dd></div>}
         {thisMonth && (
           <div><dt>เดือนนี้</dt><dd>{thisMonth.left > 0
             ? <b className="num" style={{ fontSize: 17 }}>เหลือ{isOwe ? 'จ่าย' : 'รับ'} {money(thisMonth.left)}</b>
@@ -111,19 +111,19 @@ export function DebtDetail({ debtId }: { debtId: string }) {
 
       {sched.length > 0 && (
         <details className="more" open={sched.length <= 6}>
-          <summary><h2 style={{ display: 'inline', color: 'var(--ink)' }}>ตารางผ่อน</h2> <span className="small">{sched.length} งวด</span></summary>
+          <summary><h2 style={{ display: 'inline', color: 'var(--ink)' }}>ตารางผ่อน</h2> <span className="small">{sched.length} งวด, แตะงวดเพื่อแก้ยอด</span></summary>
           <div className="rows plain">
             {sched.map((i) => {
               const st = instalmentState(i, paid);
               return (
-                <div className={`row sched ${st}`} key={i.no}>
+                <button className={`row sched ${st}`} key={i.no} onClick={() => open({ kind: 'instalment', debtId, index: i.no - 1 })}>
                   <span className="no num">{i.no}</span>
                   <div className="main"><div className="title">{dateLong(i.date)}</div></div>
                   <div className="end">
                     <Amount value={i.amount} />
                     {STATE_TEXT[st] && <span className={`status ${st === 'paid' ? 'done' : st === 'late' ? 'late' : 'soon'}`}>{STATE_TEXT[st]}</span>}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

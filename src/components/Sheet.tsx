@@ -6,6 +6,7 @@ import { WalletForm } from '../features/wallets/WalletForm';
 import { WalletDetail } from '../features/wallets/WalletDetail';
 import { DebtForm } from '../features/debts/DebtForm';
 import { DebtDetail } from '../features/debts/DebtDetail';
+import { InstalmentSheet } from '../features/debts/InstalmentSheet';
 import { CategoryForm } from '../screens/CategoryForm';
 
 export function SheetFrame({ title, children }: { title: string; children: ReactNode }) {
@@ -31,6 +32,7 @@ function SheetContent() {
     case 'walletDetail': return <WalletDetail walletId={sheet.walletId} />;
     case 'debtForm': return <DebtForm debtId={sheet.debtId} direction={sheet.direction} />;
     case 'debtDetail': return <DebtDetail debtId={sheet.debtId} />;
+    case 'instalment': return <InstalmentSheet debtId={sheet.debtId} index={sheet.index} />;
     case 'category': return <CategoryForm type={sheet.type} />;
   }
 }
