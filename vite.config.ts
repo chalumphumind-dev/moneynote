@@ -6,7 +6,10 @@ import pkg from './package.json' with { type: 'json' };
 export default defineConfig({
   // Relative base so the build works from any host path (GitHub Pages sub-folder, Netlify, etc.)
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [
     react(),
     VitePWA({

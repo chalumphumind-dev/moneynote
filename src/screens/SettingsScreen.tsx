@@ -95,6 +95,7 @@ export function SettingsScreen() {
           <div><dt>รายการ</dt><dd className="num">{transactions.length}</dd></div>
           <div><dt>หนี้</dt><dd className="num">{debts.length}</dd></div>
           <div><dt>เวอร์ชัน</dt><dd className="num">{__APP_VERSION__}</dd></div>
+          <div><dt>อัปเดตล่าสุด</dt><dd>{new Date(__BUILD_TIME__).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</dd></div>
         </dl>
         <button className="btn danger" style={{ marginTop: 12 }} onClick={() => {
           if (confirm('ลบข้อมูลทั้งหมด? ย้อนกลับไม่ได้') && confirm('ยืนยันอีกครั้ง ลบทั้งหมดจริงไหม?')) { reset(); toast('ล้างข้อมูลแล้ว'); }
